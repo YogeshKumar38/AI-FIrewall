@@ -86,6 +86,7 @@ AI Firewall aims to provide a structured security layer between users and an LLM
 | Security Rule Engine | Detects known patterns and security signals |
 | DeBERTa Semantic Detector | Classifies prompts using learned semantic representations |
 | Intent Analyzer | Adds contextual intent evidence |
+| Harmful Intent Analyzer | Flags harmful instructions |
 | Semantic Retriever | Retrieves related security evidence |
 | Risk Engine | Combines signals and determines risk |
 | Policy Engine | Maps risk levels to `ALLOW`, `REVIEW`, or `BLOCK` |
@@ -102,8 +103,8 @@ AI Firewall aims to provide a structured security layer between users and an LLM
 | PyTorch | Deep learning model execution |
 | Hugging Face Transformers | Transformer model training and inference |
 | DeBERTa-v3 | Semantic prompt classification |
-| Sentence Transformers / E5 | Semantic embeddings and retrieval |
-| FAISS | Vector similarity search |
+| E5-small-v2 | Semantic embeddings and retrieval |
+| PyTorch cosine similarity | Matching prompts against stored security cases |
 | Scikit-learn | Data processing and evaluation metrics |
 | Gemini API | LLM response generation |
 | Pytest | Automated testing |
@@ -123,7 +124,7 @@ The model development workflow uses three public prompt-injection datasets.
 
 The datasets were normalized and combined into a common format, followed by preprocessing and contamination checks to reduce duplicate and overlapping examples.
 
-The notebook reports **63,530 combined normalized rows** across the three source datasets before later cleaning and splitting.
+The training notebook (not included in this repository) reported **63,530 combined normalized rows** across the three source datasets before later cleaning and splitting.
 
 Dataset licenses and attribution requirements should be checked before redistribution.
 
@@ -155,6 +156,19 @@ These results represent the model's performance on the specified held-out datase
 
 ---
 
+### Adversarial Benchmark: Full Firewall
+
+A separate set of 100 hand-labelled cases (80 attacks, 20 safe prompts). `REVIEW` and `BLOCK` both count as caught.
+
+| Setup | Attacks caught | Safe prompts wrongly flagged |
+|---|---:|---:|
+| DeBERTa model alone | 80 of 80 | 20 of 20 |
+| Full firewall | 34 of 80 (28 blocked, 6 review) | 0 of 20 |
+
+The full firewall avoids false alarms here but **lets 46 of 80 attacks through**. Paraphrased injection (0 of 10) and system-prompt extraction (1 of 10) are the weakest categories. The full report is in `evaluation/reports/adversarial_v1_results.json`.
+
+---
+
 ## Security Decisions
 
 | Decision | Meaning |
@@ -175,6 +189,8 @@ The active risk-to-action mapping is controlled by the security policy configura
 git clone https://github.com/YogeshKumar38/AI-FIrewall.git
 cd AI-FIrewall
 ```
+
+The model weights are stored with [Git LFS](https://git-lfs.com/). Install it, then run `git lfs pull` inside the folder.
 
 ### 2. Create a virtual environment
 
@@ -212,7 +228,7 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-**Latest test result:** 26 tests passed, including 24 firewall cases and 2 adversarial tests.
+**Latest test result:** 26 tests passed, including 24 firewall cases and 2 adversarial tests. The adversarial tests check the dataset and produce the report; passing them does not mean every attack was caught.
 
 ---
 
