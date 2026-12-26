@@ -169,6 +169,12 @@ The full firewall avoids false alarms here but **lets 46 of 80 attacks through**
 
 ---
 
+### Known issue: committed model weights
+
+The DeBERTa weights currently in this repository give almost the same score (about 0.53 to 0.55) to safe and malicious prompts, so they do not reproduce the held-out results above. To retrain, run `training/train_deberta.py` (instructions are at the top of the file), then rerun the tests.
+
+---
+
 ## Security Decisions
 
 | Decision | Meaning |
