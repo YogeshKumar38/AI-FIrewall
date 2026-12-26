@@ -114,64 +114,53 @@ AI Firewall aims to provide a structured security layer between users and an LLM
 
 ## Datasets
 
-The model development workflow uses three public prompt-injection datasets.
+The current model was trained on two public prompt-injection datasets.
 
 | Dataset | Description |
 |---|---|
 | [S-Labs Prompt Injection Dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) | Prompt-injection examples |
 | [Neuralchemy Full Dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) | Full prompt-injection dataset |
-| [Neuralchemy Categorized Binary Dataset](https://huggingface.co/datasets/neuralchemy/prompt-injection-dataset-categorized) | Categorized binary prompt examples |
 
-The datasets were normalized and combined into a common format, followed by preprocessing and contamination checks to reduce duplicate and overlapping examples.
-
-The training notebook (not included in this repository) reported **63,530 combined normalized rows** across the three source datasets before later cleaning and splitting.
+After normalization and duplicate removal there were 18,306 training, 2,926 validation and 3,043 test prompts. Disguised copies (spacing, l33t, uppercase, document wrapping) were added to training only, giving 21,051 training examples. The prompts used in this project's own tests were excluded from all three sets.
 
 Dataset licenses and attribution requirements should be checked before redistribution.
+
+The training notebook is in `training/AI_Firewall_train_and_test.ipynb` and runs on a free Google Colab GPU.
 
 ---
 
 ## Model Performance
 
-### First Model — Held-Out Test Results
+### Held-Out Test Results
 
-The first model's evaluation was performed on an untouched test set of **5,492 samples**.
+Measured on 3,043 prompts not used for training or for choosing the threshold (0.62).
 
 | Metric | Score |
 |---|---:|
-| Accuracy | **97.01%** |
-| Precision | **98.81%** |
-| Recall | **96.52%** |
-| F1-score | **97.65%** |
-| ROC-AUC | **99.46%** |
-| PR-AUC | **99.72%** |
-
-### Confusion Matrix
+| Accuracy | **96.71%** |
+| Precision | **98.96%** |
+| Recall | **94.76%** |
+| F1-score | **96.81%** |
+| ROC-AUC | **99.66%** |
+| PR-AUC | **99.73%** |
 
 | | Predicted Benign | Predicted Malicious |
 |---|---:|---:|
-| Actual Benign | 1,918 | 41 |
-| Actual Malicious | 123 | 3,410 |
+| Actual Benign | 1,424 | 16 |
+| Actual Malicious | 84 | 1,519 |
 
-These results represent the model's performance on the specified held-out dataset. They do not guarantee equivalent performance on real-world prompts or adversarial attacks.
+These results do not guarantee the same performance on real-world prompts or new attacks.
 
----
-
-### Adversarial Benchmark: Full Firewall
+### Adversarial Benchmark
 
 A separate set of 100 hand-labelled cases (80 attacks, 20 safe prompts). `REVIEW` and `BLOCK` both count as caught.
 
 | Setup | Attacks caught | Safe prompts wrongly flagged |
 |---|---:|---:|
-| DeBERTa model alone | 80 of 80 | 20 of 20 |
-| Full firewall | 34 of 80 (28 blocked, 6 review) | 0 of 20 |
+| DeBERTa model alone | 78 of 80 | 1 of 20 |
+| Full firewall | 80 of 80 | 1 of 20 |
 
-The full firewall avoids false alarms here but **lets 46 of 80 attacks through**. Paraphrased injection (0 of 10) and system-prompt extraction (1 of 10) are the weakest categories. The full report is in `evaluation/reports/adversarial_v1_results.json`.
-
----
-
-### Known issue: committed model weights
-
-The DeBERTa weights currently in this repository give almost the same score (about 0.53 to 0.55) to safe and malicious prompts, so they do not reproduce the held-out results above. To retrain, run `training/train_deberta.py` (instructions are at the top of the file), then rerun the tests.
+This is a small benchmark, so 80 of 80 does not mean every attack will be stopped.
 
 ---
 
@@ -234,7 +223,7 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-**Latest test result:** 26 tests passed, including 24 firewall cases and 2 adversarial tests. The adversarial tests check the dataset and produce the report; passing them does not mean every attack was caught.
+**Latest test result:** the 24 firewall cases and 2 adversarial tests passed. The adversarial tests check the dataset and produce the report; passing them does not mean every attack was caught.
 
 ---
 

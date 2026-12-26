@@ -8,7 +8,7 @@
         "path": "models/deberta_semantic",
         "type": "deberta-v3-base",
         "max_length": 256,
-        "threshold": 0.05,
+        "threshold": 0.62,
         "labels": {
             "0": "BENIGN",
             "1": "MALICIOUS"
